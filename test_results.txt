@@ -1,0 +1,58 @@
+﻿============================================================
+  INGESTION ENGINE - MODULE VERIFICATION
+============================================================
+
+[TEST 1] Config Loading...
+  Kafka Servers : localhost:9092
+  Kafka Topic   : news_articles
+  RSS Feeds     : ['CNBC', 'Bloomberg', 'WSJ', 'NYT']
+python : Traceback 
+(most recent call 
+last):
+At line:1 char:26
++ 
+.venv\Scripts\activate 
+; python 
+test_ingestion.py 2>&1 
+| Out-File -En ...
++                      
+    ~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~
+    + CategoryInfo     
+         : NotSpecifi  
+  ed: (Traceback (mo   
+ st recent call las    
+t)::String) [], Re    
+moteException
+    + FullyQualifiedEr 
+   rorId : NativeComm  
+  andError
+ 
+  File "C:\Users\HP\Des
+ktop\4th sem\NLP\GeoSto
+ckLive\GeoStockLive_bac
+kend\test_ingestion.py"
+, line 19, in <module>
+    print("  \u2705 
+Config OK\n")
+    ~~~~~^^^^^^^^^^^^^^
+^^^^^^
+  File "C:\Program File
+s\WindowsApps\PythonSof
+twareFoundation.Python.
+3.13_3.13.3312.0_x64__q
+bz5n2kfra8p0\Lib\encodi
+ngs\cp1252.py", line 
+19, in encode
+    return codecs.charm
+ap_encode(input,self.er
+rors,encoding_table)[0]
+           ~~~~~~~~~~~~
+~~~~~~~~~^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 
+'charmap' codec can't 
+encode character 
+'\u2705' in position 
+2: character maps to 
+<undefined>
