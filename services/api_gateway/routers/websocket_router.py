@@ -12,8 +12,7 @@ class ConnectionManager:
 
     async def connect(self, websocket: WebSocket):
         try:
-            subprotocol = websocket.headers.get("sec-websocket-protocol")
-            await websocket.accept(subprotocol=subprotocol)
+            await websocket.accept()
             self.active_connections.append(websocket)
             logger.info(f"New client connected. Total: {len(self.active_connections)}")
         except Exception as e:
