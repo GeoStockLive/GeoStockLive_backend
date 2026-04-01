@@ -1,0 +1,6 @@
+{
+    "military_escalation": ["gold", "oil"],
+    "sanctions": ["oil", "USD"],
+    "peace_talks": ["equities"],
+    "trade_war": ["USD", "equities"]
+}
