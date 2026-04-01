@@ -13,3 +13,16 @@ newspaper3k
 praw
 lxml[html_clean]
 google-api-python-client
+langdetect
+deep-translator
+spacy
+pytest
+psycopg2-binary
+pandas
+scikit-learn
+joblib
+fastapi
+uvicorn
+python-jose[cryptography]
+passlib[攜]
+redis
