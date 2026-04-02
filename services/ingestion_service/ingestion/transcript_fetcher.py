@@ -20,7 +20,8 @@ def fetch_youtube_transcripts():
         return
 
     try:
-        youtube = build("youtube", "v3", developerKey=config.YOUTUBE_API_KEY)
+        # Resolve: 'file_cache is only supported with oauth2client<4.0.0'
+        youtube = build("youtube", "v3", developerKey=config.YOUTUBE_API_KEY, cache_discovery=False)
         
         for channel_name in config.YOUTUBE_CHANNELS:
             try:
@@ -52,7 +53,9 @@ def fetch_youtube_transcripts():
 
 def process_video_transcript(video_id: str, channel_name: str):
     try:
+        # Standard usage for youtube-transcript-api 0.6.2
         transcript_list = YouTubeTranscriptApi.get_transcript(video_id)
+
         full_text = " ".join([t['text'] for t in transcript_list])
         
         # Clean transcript text
