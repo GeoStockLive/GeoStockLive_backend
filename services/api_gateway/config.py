@@ -20,9 +20,9 @@ CACHE_TTL_RISK = 10
 CACHE_TTL_EVENTS = 15
 
 # Database Settings
-DB_NAME = os.getenv("DB_NAME", "geostocklive")
+DB_NAME = os.getenv("DB_NAME", "GeoStockLive")
 DB_USER = os.getenv("DB_USER", "postgres")
-DB_PASSWORD = os.getenv("DB_PASSWORD", "password")
+DB_PASSWORD = os.getenv("DB_PASSWORD", "pgadmin123")
 DB_HOST = os.getenv("DB_HOST", "localhost")
 DB_PORT = os.getenv("DB_PORT", "5432")
 

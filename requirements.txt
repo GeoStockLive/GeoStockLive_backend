@@ -24,5 +24,6 @@ joblib
 fastapi
 uvicorn
 python-jose[cryptography]
-passlib[攜]
+passlib[bcrypt]
 redis
+vaderSentiment
