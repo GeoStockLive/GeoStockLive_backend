@@ -2,7 +2,8 @@ import logging
 from apscheduler.schedulers.background import BackgroundScheduler
 from services.ingestion_service.ingestion.rss_fetcher import fetch_rss
 from services.ingestion_service.ingestion.social_collector import fetch_twitter, fetch_reddit
-from services.ingestion_service.ingestion.transcript_fetcher import fetch_youtube_transcripts
+# YOUTUBE DISABLED — uncomment when API quota is available
+# from services.ingestion_service.ingestion.transcript_fetcher import fetch_youtube_transcripts
 
 logger = logging.getLogger(__name__)
 
@@ -21,8 +22,8 @@ class IngestionScheduler:
         self.scheduler.add_job(fetch_reddit, 'interval', minutes=2, id='reddit_job', next_run_time=now)
         self.scheduler.add_job(fetch_twitter, 'interval', minutes=2, id='twitter_job', next_run_time=now)
         
-        # Schedule YouTube fetching every 5 minutes
-        self.scheduler.add_job(fetch_youtube_transcripts, 'interval', minutes=5, id='youtube_job', next_run_time=now)
+        # Schedule YouTube fetching every 5 minutes (Disabled for now to conserve quota)
+        # self.scheduler.add_job(fetch_youtube_transcripts, 'interval', minutes=5, id='youtube_job', next_run_time=now)
         
         self.scheduler.start()
         logger.info("Ingestion Scheduler started. First fetch cycle executing immediately...")
