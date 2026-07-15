@@ -33,7 +33,8 @@ class RiskWorker:
             country_risk = calculate_country_risk(event_data)
             
             # 2. Refine with Region Risk (Optional but implemented)
-            country = event_data.get('countries', ['Global'])[0]
+            countries = event_data.get('countries', [])
+            country = countries[0] if countries else 'Global'
             final_risk = calculate_region_risk(country, country_risk)
             
             logger.info(f"Risk Engine: Final Risk Score for {country}: {final_risk}")

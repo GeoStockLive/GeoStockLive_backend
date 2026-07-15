@@ -39,10 +39,6 @@ class EventWorker:
             # 3. Store in Database
             event_id = event_repository.store_event(event)
             logger.info(f"Event Engine: Stored event {event_id}")
-            
-            # 4. Success: Publish to Risk Engine
-            publisher.publish(event)
-            
         except ValueError as ve:
             logger.warning(f"Event Engine: Discarding invalid event: {ve}")
         except Exception as e:

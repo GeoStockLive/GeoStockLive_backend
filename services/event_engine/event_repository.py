@@ -26,37 +26,54 @@ class EventRepository:
 
     def store_event(self, event_data: dict):
         """
-        Stores an event in the database. Uses ON CONFLICT to merge duplicates.
+        Stores an event and its entities in the database.
         """
         conn = self._get_connection()
         try:
             with conn.cursor() as cursor:
-                insert_query = """
+                # 1. Insert Event
+                insert_event_query = """
                 INSERT INTO events (
-                    event_id, article_id, event_type, countries, assets, 
-                    sentiment_score, event_time, source_count
+                    id, title, content, event_type, sentiment_score, source_id, timestamp
                 )
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
-                ON CONFLICT (event_type, countries, event_time) DO UPDATE
-                SET source_count = events.source_count + 1,
-                    sentiment_score = (events.sentiment_score + EXCLUDED.sentiment_score) / 2
-                RETURNING event_id;
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (id) DO NOTHING
+                RETURNING id;
                 """
                 
-                # Note: We average the sentiment score on conflict as a simple merge strategy
-                
-                cursor.execute(insert_query, (
+                cursor.execute(insert_event_query, (
                     event_data['event_id'],
-                    event_data['article_id'],
+                    event_data['title'],
+                    event_data['content'],
                     event_data['event_type'],
-                    event_data['countries'],
-                    event_data['assets'],
                     event_data['sentiment_score'],
-                    event_data['event_time'],
-                    event_data.get('source_count', 1)
+                    event_data['source_id'],
+                    event_data['event_time']
                 ))
+                
+                inserted_id = cursor.fetchone()
+                
+                # If ON CONFLICT DO NOTHING triggered, inserted_id might be None
+                if not inserted_id:
+                    conn.rollback()
+                    return event_data['event_id']
+
+                # 2. Insert Entities
+                entities_data = []
+                for country in event_data.get('countries', []):
+                    entities_data.append((event_data['event_id'], 'country', country))
+                for asset in event_data.get('assets', []):
+                    entities_data.append((event_data['event_id'], 'asset', asset))
+                
+                if entities_data:
+                    insert_entities_query = """
+                    INSERT INTO event_entities (event_id, entity_type, entity_name)
+                    VALUES (%s, %s, %s)
+                    """
+                    cursor.executemany(insert_entities_query, entities_data)
+
                 conn.commit()
-                return cursor.fetchone()[0]
+                return event_data['event_id']
         except Exception as e:
             conn.rollback()
             logger.error(f"Error storing event in database: {e}")

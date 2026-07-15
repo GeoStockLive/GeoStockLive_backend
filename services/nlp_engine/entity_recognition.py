@@ -1,5 +1,6 @@
 import spacy
 import logging
+from services.country_standardization import standardize_country_name
 
 logger = logging.getLogger(__name__)
 
@@ -16,7 +17,7 @@ class EntityRecognizer:
         """
         Extracts entities from article text.
         """
-        text = article_data.get('clean_text', '')
+        text = article_data.get('clean_text') or article_data.get('content', '')
         if not text or not self.nlp:
             return {"countries": [], "leaders": [], "commodities": []}
 
@@ -26,7 +27,8 @@ class EntityRecognizer:
             
             for ent in doc.ents:
                 if ent.label_ == "GPE":  # Geopolitical entities
-                    entities["countries"].append(ent.text)
+                    standardized_country = standardize_country_name(ent.text)
+                    entities["countries"].append(standardized_country)
                 elif ent.label_ == "PERSON" or ent.label_ == "ORG":
                     # For simplicity, we treat ORG/PERSON as potential leaders/interest groups
                     entities["leaders"].append(ent.text)

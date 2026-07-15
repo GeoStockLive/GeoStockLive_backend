@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from services.api_gateway.config import API_TITLE, API_VERSION, DEBUG
 from services.api_gateway.routers import (
-    auth_router, signals_router, events_router, risk_router, websocket_router, market_router
+    auth_router, signals_router, events_router, risk_router, websocket_router, market_router, webhook_router, portfolio_router
 )
 
 app = FastAPI(title=API_TITLE, version=API_VERSION, debug=DEBUG)
@@ -20,6 +20,8 @@ app.include_router(signals_router.router, prefix="/signals", tags=["Signals"])
 app.include_router(events_router.router, prefix="/events", tags=["Events"])
 app.include_router(risk_router.router, prefix="/risk", tags=["Risk"])
 app.include_router(market_router.router, prefix="/market", tags=["Market Data"])
+app.include_router(webhook_router.router, prefix="/api/webhooks", tags=["Webhooks"])
+app.include_router(portfolio_router.router, prefix="/portfolio", tags=["Portfolio"])
 app.include_router(websocket_router.router, tags=["Real-time"])
 
 @app.get("/")
