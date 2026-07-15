@@ -21,6 +21,22 @@ def get_kafka_credentials():
             "sasl_plain_username": username,
             "sasl_plain_password": password
         })
+        
+        # Support writing CA certificate dynamically if supplied
+        ca_cert = os.getenv("KAFKA_CA_CERT")
+        if ca_cert:
+            try:
+                ca_path = os.path.join(os.getcwd(), "ca.pem")
+                with open(ca_path, "w", encoding="utf-8") as f:
+                    f.write(ca_cert.strip())
+                config.update({
+                    "ssl_cafile": ca_path,
+                    "ssl_check_hostname": False
+                })
+                logger.info("Kafka Helper: Written and configured KAFKA_CA_CERT (ca.pem).")
+            except Exception as ex:
+                logger.error(f"Kafka Helper: Failed to write KAFKA_CA_CERT: {ex}")
+        
         logger.info("Kafka Helper: Configured SASL/SSL credentials for remote broker.")
     else:
         logger.info("Kafka Helper: Configured local/plaintext connection.")
