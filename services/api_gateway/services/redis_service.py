@@ -1,14 +1,17 @@
 import redis
 import json
 import logging
-from services.api_gateway.config import REDIS_HOST, REDIS_PORT
+from services.api_gateway.config import REDIS_URL, REDIS_HOST, REDIS_PORT
 
 logger = logging.getLogger(__name__)
 
 class RedisService:
     def __init__(self):
         try:
-            self.r = redis.Redis(host=REDIS_HOST, port=REDIS_PORT, db=0, decode_responses=True)
+            if REDIS_URL:
+                self.r = redis.Redis.from_url(REDIS_URL, decode_responses=True)
+            else:
+                self.r = redis.Redis(host=REDIS_HOST, port=REDIS_PORT, db=0, decode_responses=True)
             self.r.ping()
             logger.info("Connected to Redis")
         except Exception as e:
