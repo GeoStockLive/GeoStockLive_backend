@@ -26,7 +26,7 @@ class Publisher:
         # Terminal Output for Live Testing
         # ---------------------------------------------------------
         print("\n" + "="*50)
-        print(f"🚀 PUBLISHING TO KAFKA TOPIC: {config.KAFKA_TOPIC}")
+        print(f"PUBLISHING TO KAFKA TOPIC: {config.KAFKA_TOPIC}")
         print("="*50)
         print(json.dumps(message, indent=2))
         print("="*50 + "\n")

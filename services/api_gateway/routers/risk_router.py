@@ -18,3 +18,7 @@ async def get_risk_scores():
 @router.get("/country/{country_name}")
 async def get_country_details(country_name: str):
     return db_service.get_country_details(country_name)
+
+@router.get("/matrix")
+async def get_risk_matrix():
+    return db_service.get_risk_matrix()

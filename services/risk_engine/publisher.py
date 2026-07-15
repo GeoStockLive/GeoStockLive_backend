@@ -39,13 +39,14 @@ class Publisher:
             )
             with conn.cursor() as cursor:
                 insert_query = """
-                INSERT INTO risk_scores (event_id, country, risk_score, last_updated)
+                INSERT INTO risk_scores (country, risk_score, primary_event_id, last_updated)
                 VALUES (%s, %s, %s, %s)
-                ON CONFLICT (event_id) DO UPDATE
+                ON CONFLICT (country) DO UPDATE
                 SET risk_score = EXCLUDED.risk_score,
+                    primary_event_id = EXCLUDED.primary_event_id,
                     last_updated = EXCLUDED.last_updated;
                 """
-                cursor.execute(insert_query, (event_id, country, risk_score, timestamp))
+                cursor.execute(insert_query, (country, risk_score, event_id, timestamp))
                 conn.commit()
                 conn.close()
             logger.info(f"Risk Engine: Stored risk score for event {event_id}")
@@ -63,7 +64,10 @@ class Publisher:
             "event_id": event_data['event_id'],
             "country": event_data['countries'][0] if event_data.get('countries') else "Global",
             "risk_score": risk_score,
-            "last_updated": event_data.get('event_time', datetime.utcnow().isoformat())
+            "last_updated": event_data.get('event_time', datetime.utcnow().isoformat()),
+            "sentiment_score": event_data.get('sentiment_score', 0),
+            "event_type": event_data.get('event_type', 'unknown'),
+            "assets": event_data.get('assets', [])
         }
         
         try:

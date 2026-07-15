@@ -2,7 +2,7 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-VALID_EVENT_TYPES = ['military_escalation', 'sanctions', 'peace_talks', 'trade_war', 'general_news']
+VALID_EVENT_TYPES = ['military_escalation', 'sanctions', 'peace_talks', 'trade_war', 'general_news', 'unknown']
 
 def validate_event(event_data: dict) -> dict:
     """
@@ -11,10 +11,6 @@ def validate_event(event_data: dict) -> dict:
     """
     if not event_data.get('event_type') in VALID_EVENT_TYPES:
         raise ValueError(f"Invalid event type: {event_data.get('event_type')}")
-
-    if not event_data.get('countries'):
-        # In this system, events must be tied to at least one country or 'Global'
-        raise ValueError("No countries specified for the event")
 
     sentiment = event_data.get('sentiment_score', 0)
     if not (-5 <= sentiment <= 5):

@@ -59,6 +59,9 @@ class NLPWorker:
             event_data = {
                 "event_id": event_id,
                 "article_id": article_id,
+                "title": article_data.get('title', 'Untitled Event'),
+                "content": article_data.get('content', ''),
+                "source_id": article_data.get('source_id', 1), # Default to Reuters for now
                 "event_type": event_type,
                 "countries": countries,
                 "assets": assets,

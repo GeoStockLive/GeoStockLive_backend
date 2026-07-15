@@ -22,6 +22,6 @@ class RedisService:
 
     def set_cache(self, key, value, ttl=60):
         if not self.r: return
-        self.r.setex(key, ttl, json.dumps(value))
+        self.r.setex(key, ttl, json.dumps(value, default=str))
 
 redis_service = RedisService()
