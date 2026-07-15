@@ -6,6 +6,13 @@ logger = logging.getLogger(__name__)
 
 class Tokenizer:
     def __init__(self):
+        import os
+        low_mem = os.getenv("LOW_MEMORY_MODE", "true").lower() == "true"
+        if low_mem:
+            self.nlp = None
+            logger.info("Tokenizer: Running in Low Memory Mode. Spacy model loading skipped.")
+            return
+
         try:
             self.nlp = spacy.load(config.SPACY_MODEL)
             logger.info(f"Loaded Spacy model: {config.SPACY_MODEL}")
