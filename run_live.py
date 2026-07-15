@@ -24,11 +24,13 @@ def start_background_engines():
     threading.Thread(target=signal.start, daemon=True).start()
 
 if __name__ == "__main__":
+    import os
     print("Booting GeoStockLive Production Node...")
     # Start all Kafka consumers in daemon threads so they run alongside the web server
     start_background_engines()
     
-    print("Background engines initialized. Starting API Gateway on port 8000...")
+    port = int(os.getenv("PORT", "10000"))
+    print(f"Background engines initialized. Starting API Gateway on port {port}...")
     # Run the FastAPI app
     # In a real production environment (like Render), host="0.0.0.0" allows external connections
-    uvicorn.run("services.api_gateway.main:app", host="0.0.0.0", port=8000, reload=False)
+    uvicorn.run("services.api_gateway.main:app", host="0.0.0.0", port=port, reload=False)

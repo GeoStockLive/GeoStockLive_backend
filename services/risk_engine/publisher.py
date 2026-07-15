@@ -7,16 +7,14 @@ try:
 except ImportError:
     from .config_m5_mock import event_config
 
-from kafka import KafkaProducer
+from services.utils.kafka_helper import create_producer
 
 logger = logging.getLogger(__name__)
 
 class Publisher:
     def __init__(self):
         try:
-            self.producer = KafkaProducer(
-                bootstrap_servers=getattr(event_config, 'KAFKA_BOOTSTRAP_SERVERS', 'localhost:9092'),
-                value_serializer=lambda v: json.dumps(v).encode('utf-8'),
+            self.producer = create_producer(
                 acks='all',
                 retries=3
             )

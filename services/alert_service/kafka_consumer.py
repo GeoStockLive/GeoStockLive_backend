@@ -9,16 +9,18 @@ from services.alert_service.notifiers.channels import (
     send_email_alert, send_telegram_alert, send_websocket_alert
 )
 
+from services.utils.kafka_helper import create_consumer
+
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 class AlertConsumer:
     def __init__(self):
-        self.consumer = KafkaConsumer(
-            INPUT_TOPIC,
-            bootstrap_servers=KAFKA_BROKER,
-            value_deserializer=lambda x: json.loads(x.decode('utf-8'))
-        )
+        try:
+            self.consumer = create_consumer(INPUT_TOPIC)
+        except Exception as e:
+            logger.error(f"Alert Engine: Failed to initialize Kafka consumer: {e}")
+            self.consumer = None
         self.event_buffer = {} # Grouping signals by event_id
 
     def process_event(self, event_id: str):
@@ -44,6 +46,9 @@ class AlertConsumer:
         del self.event_buffer[event_id]
 
     def start(self):
+        if not self.consumer:
+            logger.error("Alert Engine: Consumer not available. Exiting.")
+            return
         logger.info(f"Alert Engine Consumer listening on {INPUT_TOPIC}")
         for message in self.consumer:
             try:

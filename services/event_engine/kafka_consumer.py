@@ -1,6 +1,6 @@
 import json
 import logging
-from kafka import KafkaConsumer
+from services.utils.kafka_helper import create_consumer
 from .config_m4 import event_config
 from .event_builder import build_event
 from .event_validator import validate_event
@@ -12,10 +12,8 @@ logger = logging.getLogger(__name__)
 class EventWorker:
     def __init__(self):
         try:
-            self.consumer = KafkaConsumer(
+            self.consumer = create_consumer(
                 event_config.INPUT_TOPIC,
-                bootstrap_servers=event_config.KAFKA_BOOTSTRAP_SERVERS,
-                value_deserializer=lambda m: json.loads(m.decode('utf-8')),
                 auto_offset_reset='earliest',
                 enable_auto_commit=True,
                 group_id='event-engine-group'

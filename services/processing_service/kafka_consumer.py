@@ -1,6 +1,6 @@
 import json
 import logging
-from kafka import KafkaConsumer
+from services.utils.kafka_helper import create_consumer
 from .config import config
 
 logger = logging.getLogger(__name__)
@@ -8,15 +8,13 @@ logger = logging.getLogger(__name__)
 class Consumer:
     def __init__(self):
         try:
-            self.consumer = KafkaConsumer(
+            self.consumer = create_consumer(
                 config.INPUT_TOPIC,
-                bootstrap_servers=config.KAFKA_BOOTSTRAP_SERVERS,
-                value_deserializer=lambda m: json.loads(m.decode('utf-8')),
                 auto_offset_reset='earliest',
                 enable_auto_commit=True,
                 group_id='processing-service-group'
             )
-            logger.info(f"Connected to Kafka consumer at {config.KAFKA_BOOTSTRAP_SERVERS}, topic: {config.INPUT_TOPIC}")
+            logger.info(f"Connected to Kafka consumer, topic: {config.INPUT_TOPIC}")
         except Exception as e:
             logger.error(f"Failed to initialize Kafka consumer: {e}")
             self.consumer = None
