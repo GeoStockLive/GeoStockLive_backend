@@ -1,6 +1,6 @@
 import json
 import logging
-from kafka import KafkaConsumer
+from services.utils.kafka_helper import create_consumer
 from .config_m4 import event_config
 from .country_risk_model import calculate_country_risk
 from .region_risk_model import calculate_region_risk
@@ -11,10 +11,8 @@ logger = logging.getLogger(__name__)
 class RiskWorker:
     def __init__(self):
         try:
-            self.consumer = KafkaConsumer(
+            self.consumer = create_consumer(
                 'events', # Consume from Event Engine output
-                bootstrap_servers=getattr(event_config, 'KAFKA_BOOTSTRAP_SERVERS', 'localhost:9092'),
-                value_deserializer=lambda m: json.loads(m.decode('utf-8')),
                 auto_offset_reset='earliest',
                 enable_auto_commit=True,
                 group_id='risk-engine-group'

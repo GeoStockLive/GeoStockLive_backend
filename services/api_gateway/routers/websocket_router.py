@@ -48,11 +48,10 @@ manager = ConnectionManager()
 def consume_kafka_events(loop: asyncio.AbstractEventLoop):
     """Runs in a background thread. Uses the captured event loop to safely send to WS clients."""
     logger.info("[WS] Starting Kafka consumer for live events...")
+    from services.utils.kafka_helper import create_consumer
     try:
-        consumer = KafkaConsumer(
+        consumer = create_consumer(
             'signals', 'risk_scores',
-            bootstrap_servers='localhost:9092',
-            value_deserializer=lambda m: json.loads(m.decode('utf-8')),
             auto_offset_reset='latest'
         )
         for message in consumer:

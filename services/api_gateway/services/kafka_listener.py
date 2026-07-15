@@ -1,7 +1,7 @@
 import json
 import asyncio
 import logging
-from kafka import KafkaConsumer
+from services.utils.kafka_helper import create_consumer
 from services.api_gateway.config import KAFKA_BROKER, KAFKA_TOPICS
 from services.api_gateway.routers.websocket_router import manager
 
@@ -9,21 +9,31 @@ logger = logging.getLogger(__name__)
 
 class KafkaListener:
     def __init__(self):
-        self.consumer = KafkaConsumer(
-            *KAFKA_TOPICS,
-            bootstrap_servers=KAFKA_BROKER,
-            value_deserializer=lambda x: json.loads(x.decode('utf-8'))
-        )
+        self.consumer = None
+
+    def get_consumer(self):
+        if self.consumer is None:
+            try:
+                self.consumer = create_consumer(*KAFKA_TOPICS)
+            except Exception as e:
+                logger.error(f"Kafka Listener: Failed to initialize consumer: {e}")
+                self.consumer = None
+        return self.consumer
 
     async def listen(self):
         """
         Listens to Kafka and broadcasts events to all active WebSockets.
         """
+        consumer = self.get_consumer()
+        if not consumer:
+            logger.error("Kafka Listener: Consumer not initialized. Listen aborted.")
+            return
+
         logger.info(f"Kafka Listener started on topics: {KAFKA_TOPICS}")
         
         # We run this in a loop, but KafkaConsumer is blocking.
         # Ideally we use aiokafka, but we can wrap this in a thread or run sync loop.
-        for message in self.consumer:
+        for message in consumer:
             data = message.value
             topic = message.topic
             

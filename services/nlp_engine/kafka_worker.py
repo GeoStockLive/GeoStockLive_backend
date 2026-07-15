@@ -2,7 +2,7 @@ import json
 import logging
 import uuid
 from datetime import datetime
-from kafka import KafkaConsumer
+from services.utils.kafka_helper import create_consumer
 from .config_m3 import nlp_config
 from .entity_recognition import entity_recognizer
 from .event_classifier import event_classifier
@@ -16,15 +16,13 @@ logger = logging.getLogger(__name__)
 class NLPWorker:
     def __init__(self):
         try:
-            self.consumer = KafkaConsumer(
+            self.consumer = create_consumer(
                 nlp_config.INPUT_TOPIC,
-                bootstrap_servers=nlp_config.KAFKA_BOOTSTRAP_SERVERS,
-                value_deserializer=lambda m: json.loads(m.decode('utf-8')),
                 auto_offset_reset='earliest',
                 enable_auto_commit=True,
                 group_id='nlp-engine-group'
             )
-            logger.info(f"NLP Engine: Connected to Kafka consumer at {nlp_config.KAFKA_BOOTSTRAP_SERVERS}, topic: {nlp_config.INPUT_TOPIC}")
+            logger.info(f"NLP Engine: Connected to Kafka consumer, topic: {nlp_config.INPUT_TOPIC}")
         except Exception as e:
             logger.error(f"NLP Engine: Failed to initialize Kafka consumer: {e}")
             self.consumer = None
