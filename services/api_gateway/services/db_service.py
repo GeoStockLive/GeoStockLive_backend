@@ -9,7 +9,6 @@ logger = logging.getLogger(__name__)
 class DBService:
     def __init__(self):
         self.conn = None
-        self.get_connection()
 
     def get_connection(self):
         if self.conn is None or self.conn.closed != 0:
