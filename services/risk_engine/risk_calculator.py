@@ -1,5 +1,3 @@
-import joblib
-import pandas as pd
 import os
 import logging
 
@@ -11,8 +9,14 @@ MODEL_PATH = os.path.join(os.path.dirname(__file__), "risk_model.joblib")
 class RiskCalculator:
     def __init__(self):
         self.model = None
+        low_mem = os.getenv("LOW_MEMORY_MODE", "true").lower() == "true"
+        if low_mem:
+            logger.info("Risk Engine: Running in Low Memory Mode. ML model loading skipped.")
+            return
+
         try:
             if os.path.exists(MODEL_PATH):
+                import joblib
                 self.model = joblib.load(MODEL_PATH)
                 logger.info(f"Risk Engine: ML Model loaded from {MODEL_PATH}")
             else:
@@ -30,6 +34,7 @@ class RiskCalculator:
             
             # If ML Model is available, use it
             if self.model is not None:
+                import pandas as pd
                 # Prepare features for the model
                 data = {
                     'Sentiment_Score': [sentiment],
