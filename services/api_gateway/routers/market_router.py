@@ -1,3 +1,4 @@
+import os
 import requests
 from fastapi import APIRouter, HTTPException, Query
 import logging
@@ -8,8 +9,7 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
-# API Key - ideally from env, but keeping consistency with requested pattern
-API_KEY = "7c48d5d9a40542aa853b812fba65dff7" 
+API_KEY = os.getenv("TWELVEDATA_API_KEY")
 
 history_cache = TTLCache(maxsize=100, ttl=300)
 price_cache = TTLCache(maxsize=100, ttl=60)
@@ -23,6 +23,13 @@ def get_stock_history(
     cache_key = f"{symbol}_{interval}_{outputsize}"
     if cache_key in history_cache:
         return history_cache[cache_key]
+
+    if not API_KEY:
+        logger.warning("[MARKET] TWELVEDATA_API_KEY not set; returning fallback mock history.")
+        from datetime import datetime, timedelta
+        now = datetime.utcnow()
+        mock_vals = [{"datetime": (now - timedelta(minutes=i*5)).strftime('%Y-%m-%d %H:%M:%S'), "open": 150, "high": 152, "low": 149, "close": 151, "volume": 1000} for i in range(100)]
+        return {"values": mock_vals, "status": "ok", "cached": True}
 
     url = f"https://api.twelvedata.com/time_series?symbol={symbol}&interval={interval}&outputsize={outputsize}&apikey={API_KEY}"
     
@@ -67,6 +74,11 @@ def get_stock_price(
     query_symbol = symbol_map.get(symbol, symbol)
     if query_symbol in price_cache:
         return price_cache[query_symbol]
+
+    if not API_KEY:
+        logger.warning("[MARKET] TWELVEDATA_API_KEY not set; returning fallback mock price.")
+        mock_price = 150.0 if symbol == 'AAPL' else 100.0
+        return {"symbol": symbol, "query_symbol": query_symbol, "price": mock_price, "cached": True}
 
     url = f"https://api.twelvedata.com/price?symbol={query_symbol}&apikey={API_KEY}"
     

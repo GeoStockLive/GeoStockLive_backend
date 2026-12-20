@@ -1,15 +1,22 @@
 import os
 import logging
+from dotenv import load_dotenv
 from googleapiclient.discovery import build
 from youtube_transcript_api import YouTubeTranscriptApi
+
+load_dotenv()
 
 # Disable API Discovery cache warnings
 logging.getLogger('googleapiclient.discovery_cache').setLevel(logging.ERROR)
 
-YOUTUBE_API_KEY = "AIzaSyAyKOifkVqKujQBQXFpc2vgfc19r4vPUYg"
+YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY")
 
 def test_yt_api():
-    print(f"--- Testing YouTube API Key: {YOUTUBE_API_KEY[:10]}... ---")
+    if not YOUTUBE_API_KEY:
+        print("❌ YOUTUBE_API_KEY environment variable is not set.")
+        return
+
+    print("--- Testing YouTube API Key from environment ---")
     try:
         # 1. Test Search API
         youtube = build('youtube', 'v3', developerKey=YOUTUBE_API_KEY, cache_discovery=False)
